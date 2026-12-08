@@ -1,25 +1,31 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Soal Try Out</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-    <nav class="navbar navbar-dark bg-dark"><div class="container"><a class="navbar-brand" href="{{ route('tutor.tryouts.questions.index', $tryout) }}">El Renaissance</a></div></nav>
-    <main class="container py-4">
-        <h1 class="h3">Tambah Soal</h1>
-        <p class="text-muted">{{ $tryout->title }}</p>
-        @if ($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
-        <form method="POST" action="{{ route('tutor.tryouts.questions.store', $tryout) }}" class="card shadow-sm p-4">
-            @csrf
+@extends('layouts.tutor')
+
+@section('title', 'Tambah Soal Try Out')
+@section('page_title', 'Tambah Soal Try Out')
+
+@section('content')
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">AKADEMIK / TRY OUT / BANK SOAL</p>
+            <h1>Tambah Soal</h1>
+            <p>{{ $tryout->title }} — tambahkan soal pilihan ganda untuk Try Out ini.</p>
+        </div>
+        <div class="heading-actions">
+            <a class="button button-secondary" href="{{ route('tutor.tryouts.questions.index', $tryout) }}">Kembali ke Bank
+                Soal</a>
+        </div>
+    </section>
+
+    <form method="POST" action="{{ route('tutor.tryouts.questions.store', $tryout) }}">
+        @csrf
+
+        <section class="panel form-panel">
             @include('tutor.tryout-questions._form')
-            <div class="mt-4 d-flex gap-2">
-                <a class="btn btn-outline-secondary" href="{{ route('tutor.tryouts.questions.index', $tryout) }}">Batal</a>
-                <button class="btn btn-dark" type="submit">Simpan Soal</button>
+
+            <div class="form-actions">
+                <a class="button button-secondary" href="{{ route('tutor.tryouts.questions.index', $tryout) }}">Batal</a>
+                <button class="button button-primary" type="submit">Simpan Soal</button>
             </div>
-        </form>
-    </main>
-</body>
-</html>
+        </section>
+    </form>
+@endsection

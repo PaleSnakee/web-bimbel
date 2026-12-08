@@ -107,7 +107,8 @@
                                     </small>
                                 </td>
                                 <td>
-                                    <span class="badge {{ $schedule->status === 'active' ? 'badge-active' : 'badge-inactive' }}">
+                                    <span
+                                        class="badge {{ $schedule->status === 'active' ? 'badge-active' : 'badge-inactive' }}">
                                         {{ $schedule->status === 'active' ? 'Aktif' : 'Nonaktif' }}
                                     </span>
                                 </td>
@@ -133,19 +134,16 @@
                 <p>Status sesi pembelajaran dan pencatatan presensi siswa.</p>
             </div>
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                <span style="font-size: 11px; padding: 4px 8px; background: #eff8ff; color: #175cd3; border-radius: 6px; font-weight: 600;">
-                    {{ $scheduledSessionsCount }} Terjadwal
-                </span>
-                <span style="font-size: 11px; padding: 4px 8px; background: #eaf9f1; color: #1b9560; border-radius: 6px; font-weight: 600;">
-                    {{ $completedSessionsCount }} Selesai
-                </span>
-                @if ($cancelledSessionsCount > 0)
-                    <span style="font-size: 11px; padding: 4px 8px; background: #fef3f2; color: #b42318; border-radius: 6px; font-weight: 600;">
-                        {{ $cancelledSessionsCount }} Batal
-                    </span>
-                @endif
-                <a class="button button-secondary" href="{{ route('tutor.attendances.index') }}" style="font-size: 12px; padding: 6px 12px;">
-                    Daftar Sesi Absensi →
+                <span class="badge badge-info">{{ $todaySessionsCount }} Hari Ini</span>
+                <span class="badge badge-warning">{{ $upcomingSessionsCount }} Mendatang</span>
+                <span class="badge badge-inactive">{{ $sessionsWithoutAttendanceCount }} Belum Absensi</span>
+                <a class="button button-primary" href="{{ route('tutor.sessions.create') }}"
+                    style="font-size: 12px; padding: 6px 12px;">
+                    + Tambah Sesi
+                </a>
+                <a class="button button-secondary" href="{{ route('tutor.sessions.index') }}"
+                    style="font-size: 12px; padding: 6px 12px;">
+                    Daftar Sesi →
                 </a>
             </div>
         </div>
@@ -192,7 +190,8 @@
                                         {{ $session->end_time ? $session->end_time->format('H:i') : '-' }} WIB
                                     </div>
                                     @if ($session->topic)
-                                        <small style="color: var(--muted); font-size: 11px; display: block; margin-top: 2px;">
+                                        <small
+                                            style="color: var(--muted); font-size: 11px; display: block; margin-top: 2px;">
                                             Topik: {{ $session->topic }}
                                         </small>
                                     @endif
@@ -244,7 +243,8 @@
                 <h2 id="heading-ringkasan-absensi">Ringkasan Absensi Siswa</h2>
                 <p>Akumulasi kehadiran siswa dari seluruh sesi pembelajaran yang Anda ampu.</p>
             </div>
-            <a class="button button-secondary" href="{{ route('tutor.attendances.index') }}" style="font-size: 12px; padding: 6px 12px;">
+            <a class="button button-secondary" href="{{ route('tutor.attendances.index') }}"
+                style="font-size: 12px; padding: 6px 12px;">
                 Buka Kelola Absensi →
             </a>
         </div>
@@ -289,13 +289,16 @@
                 <p>Status Try Out yang Anda buat dan ringkasan hasil pengerjaan siswa.</p>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <a class="button button-primary" href="{{ route('tutor.tryouts.create') }}" style="font-size: 12px; padding: 6px 12px;">
+                <a class="button button-primary" href="{{ route('tutor.tryouts.create') }}"
+                    style="font-size: 12px; padding: 6px 12px;">
                     + Buat Try Out
                 </a>
-                <a class="button button-secondary" href="{{ route('tutor.tryouts.index') }}" style="font-size: 12px; padding: 6px 12px;">
+                <a class="button button-secondary" href="{{ route('tutor.tryouts.index') }}"
+                    style="font-size: 12px; padding: 6px 12px;">
                     Daftar Try Out
                 </a>
-                <a class="button button-secondary" href="{{ route('tutor.tryout-results.index') }}" style="font-size: 12px; padding: 6px 12px;">
+                <a class="button button-secondary" href="{{ route('tutor.tryout-results.index') }}"
+                    style="font-size: 12px; padding: 6px 12px;">
                     Hasil Nilai Siswa →
                 </a>
             </div>
@@ -323,7 +326,8 @@
                 <strong style="color: #7856d9;">
                     {{ $averageTryoutScore !== null ? number_format($averageTryoutScore, 1) : '-' }}
                 </strong>
-                <small style="color: var(--muted); font-size: 10px;">{{ number_format($gradedAttemptsCount) }} pengerjaan dinilai</small>
+                <small style="color: var(--muted); font-size: 10px;">{{ number_format($gradedAttemptsCount) }} pengerjaan
+                    dinilai</small>
             </div>
         </div>
 
@@ -351,7 +355,8 @@
                                 <td>{{ $result->student?->classRoom?->name ?? '-' }}</td>
                                 <td>{{ $result->tryout?->title }}</td>
                                 <td>{{ $result->tryout?->subject?->name ?? '-' }}</td>
-                                <td>{{ ($result->submitted_at ?? $result->graded_at)?->translatedFormat('d M Y, H:i') }}</td>
+                                <td>{{ ($result->submitted_at ?? $result->graded_at)?->translatedFormat('d M Y, H:i') }}
+                                </td>
                                 <td>
                                     <strong style="color: var(--blue); font-size: 14px;">
                                         {{ rtrim(rtrim($result->final_score, '0'), '.') }}

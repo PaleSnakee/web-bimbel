@@ -14,16 +14,17 @@
         {{-- Akademik --}}
         <div class="nav-group">
             <button
-                class="nav-link nav-toggle {{ request()->routeIs('tutor.attendances.*') ? 'is-active' : '' }}"
+                class="nav-link nav-toggle {{ request()->routeIs('tutor.sessions.*') || request()->routeIs('tutor.attendances.*') ? 'is-active' : '' }}"
                 type="button" data-menu-toggle
-                aria-expanded="{{ request()->routeIs('tutor.attendances.*') ? 'true' : 'false' }}">
+                aria-expanded="{{ request()->routeIs('tutor.sessions.*') || request()->routeIs('tutor.attendances.*') ? 'true' : 'false' }}">
                 <span>▤</span>
                 <span>Akademik</span>
                 <span class="chevron">⌄</span>
             </button>
-            <div class="submenu" @unless (request()->routeIs('tutor.attendances.*')) hidden @endunless>
+            <div class="submenu" @unless (request()->routeIs('tutor.sessions.*') || request()->routeIs('tutor.attendances.*')) hidden @endunless>
                 <a class="submenu-item" href="{{ route('tutor.dashboard') }}#jadwal-mengajar">Jadwal Mengajar</a>
-                <a class="submenu-item" href="{{ route('tutor.dashboard') }}#sesi-pembelajaran">Sesi Pembelajaran</a>
+                <a class="submenu-item {{ request()->routeIs('tutor.sessions.*') ? 'is-active' : '' }}"
+                    href="{{ route('tutor.sessions.index') }}">Sesi Pembelajaran</a>
                 <a class="submenu-item {{ request()->routeIs('tutor.attendances.*') ? 'is-active' : '' }}"
                     href="{{ route('tutor.attendances.index') }}">Kelola Absensi</a>
             </div>
@@ -67,7 +68,8 @@
                 @endif
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="submenu-item" style="width: 100%; text-align: left; background: none; border: 0; cursor: pointer;">
+                    <button type="submit" class="submenu-item"
+                        style="width: 100%; text-align: left; background: none; border: 0; cursor: pointer;">
                         <span>Logout</span>
                     </button>
                 </form>

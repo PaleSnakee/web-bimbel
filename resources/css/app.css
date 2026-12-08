@@ -779,6 +779,28 @@ button {
     font-size: 11px;
     color: #667085;
 }
+.radio-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    margin-top: 3px;
+    color: #475467;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+}
+.radio-option input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--blue);
+}
+.radio-option:has(input:focus-visible) {
+    outline: 3px solid #dceaff;
+    outline-offset: 3px;
+    border-radius: 4px;
+}
 .form-actions {
     display: flex;
     justify-content: flex-end;

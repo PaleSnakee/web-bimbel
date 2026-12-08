@@ -1,71 +1,90 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.tutor')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Absensi Siswa</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
+@section('title', 'Kelola Absensi')
+@section('page_title', 'Kelola Absensi')
 
-<body class="bg-light">
-    <nav class="navbar navbar-dark bg-dark">
-        <div class="container"><a class="navbar-brand" href="{{ route('tutor.dashboard') }}">El Renaissance</a>
+@section('content')
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">AKADEMIK / ABSENSI</p>
+            <h1>Kelola Absensi Siswa</h1>
+            <p>Pilih sesi pembelajaran Anda untuk mencatat atau memperbarui kehadiran siswa.</p>
         </div>
-    </nav>
-    <main class="container py-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h1 class="h3 mb-1">Absensi Siswa</h1>
-                <p class="text-muted mb-0">Kelola absensi pada sesi pembelajaran Anda.</p>
-            </div><a class="btn btn-outline-secondary" href="{{ route('tutor.dashboard') }}">Dashboard</a>
+        <div class="heading-actions">
+            <a class="button button-secondary" href="{{ route('tutor.sessions.index') }}">Daftar Sesi</a>
+            <a class="button button-primary" href="{{ route('tutor.sessions.create') }}">+ Tambah Sesi</a>
         </div>
-        @if (session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
-        @endif
-        <div class="card shadow-sm">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead>
+    </section>
+
+    <section class="panel">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Kelas</th>
+                        <th>Mata Pelajaran</th>
+                        <th>Waktu</th>
+                        <th>Status Sesi</th>
+                        <th>Absensi</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($sessions as $session)
+                        @php
+                            $schedule = $session->learningSchedule;
+                            $statusClass = match ($session->status) {
+                                'scheduled' => 'badge-warning',
+                                'completed' => 'badge-active',
+                                default => 'badge-inactive',
+                            };
+                            $statusLabel = match ($session->status) {
+                                'scheduled' => 'Terjadwal',
+                                'completed' => 'Selesai',
+                                'cancelled' => 'Dibatalkan',
+                            };
+                        @endphp
                         <tr>
-                            <th>Tanggal</th>
-                            <th>Kelas</th>
-                            <th>Mata Pelajaran</th>
-                            <th>Waktu</th>
-                            <th>Status Sesi</th>
-                            <th>Absensi</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($sessions as $session)
-                            @php($schedule = $session->learningSchedule)
-                            <tr>
-                                <td>{{ $session->session_date->format('d M Y') }}</td>
-                                <td>{{ $schedule->classRoom->code }} — {{ $schedule->classRoom->name }}</td>
-                                <td>{{ $schedule->subject->name }}</td>
-                                <td>{{ $session->start_time->format('H:i') }}–{{ $session->end_time->format('H:i') }}
-                                </td>
-                                <td>{{ ucfirst($session->status) }}</td>
-                                <td>{{ $session->status === 'cancelled' ? 'Dibatalkan' : ($session->attendances_count > 0 ? 'Sudah diisi (' . $session->attendances_count . ')' : 'Belum diisi') }}
-                                </td>
-                                <td>
+                            <td>{{ $session->session_date->translatedFormat('d M Y') }}</td>
+                            <td>{{ $schedule->classRoom->code }} — {{ $schedule->classRoom->name }}</td>
+                            <td>{{ $schedule->subject->code }} — {{ $schedule->subject->name }}</td>
+                            <td>{{ $session->start_time->format('H:i') }}–{{ $session->end_time->format('H:i') }} WIB</td>
+                            <td><span class="badge {{ $statusClass }}">{{ $statusLabel }}</span></td>
+                            <td>
+                                @if ($session->status === 'cancelled')
+                                    <span class="field-hint">Sesi dibatalkan</span>
+                                @elseif ($session->attendances_count > 0)
+                                    <span style="color:#157a4d; font-weight:600;">{{ $session->attendances_count }} siswa
+                                        tercatat</span>
+                                @else
+                                    <span class="field-hint">Belum diisi</span>
+                                @endif
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <a href="{{ route('tutor.sessions.show', $session) }}">Detail</a>
                                     @if ($session->status !== 'cancelled')
-                                        <a class="btn btn-sm btn-dark"
-                                            href="{{ route('tutor.attendances.edit', $session) }}">Isi / Ubah</a>
+                                        <a href="{{ route('tutor.attendances.edit', $session) }}">Isi / Ubah</a>
                                     @endif
-                                </td>
-                        </tr>@empty<tr>
-                                <td colspan="7" class="text-center text-muted py-4">Belum ada sesi pembelajaran untuk
-                                    Anda.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state compact">
+                                    <span class="empty-icon">📋</span>
+                                    <strong>Belum ada sesi pembelajaran</strong>
+                                    <p>Buat sesi dari jadwal mengajar aktif Anda untuk mulai mencatat absensi siswa.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
-        <div class="mt-3">{{ $sessions->links() }}</div>
-    </main>
-</body>
 
-</html>
+        <div class="pagination-wrap">{{ $sessions->links() }}</div>
+    </section>
+@endsection

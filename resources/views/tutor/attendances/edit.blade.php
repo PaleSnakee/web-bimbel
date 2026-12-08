@@ -1,92 +1,155 @@
-<!DOCTYPE html>
-<html lang="id">
+@extends('layouts.tutor')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Isi Absensi</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
+@section('title', 'Isi Absensi')
+@section('page_title', 'Isi Absensi')
 
-<body class="bg-light">
-    <nav class="navbar navbar-dark bg-dark">
-        <div class="container">
-            <a class="navbar-brand" href="{{ route('tutor.attendances.index') }}">El Renaissance</a>
+@section('content')
+    @php
+        $schedule = $learningSession->learningSchedule;
+        $sessionStatus = match ($learningSession->status) {
+            'scheduled' => ['Terjadwal', 'badge-warning'],
+            'completed' => ['Selesai', 'badge-active'],
+            default => ['Dibatalkan', 'badge-inactive'],
+        };
+        $attendanceLabels = [
+            'present' => 'Hadir',
+            'absent' => 'Tidak Hadir',
+            'late' => 'Terlambat',
+            'permission' => 'Izin',
+            'sick' => 'Sakit',
+        ];
+    @endphp
+
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">AKADEMIK / ABSENSI</p>
+            <h1>Isi Absensi Siswa</h1>
+            <p>Catat kehadiran siswa untuk sesi pembelajaran yang dipilih.</p>
         </div>
-    </nav>
+        <div class="heading-actions">
+            <a class="button button-secondary" href="{{ route('tutor.sessions.show', $learningSession) }}">Detail Sesi</a>
+            <a class="button button-secondary" href="{{ route('tutor.attendances.index') }}">Kembali</a>
+        </div>
+    </section>
 
-    <main class="container py-4">
-        @php($schedule = $learningSession->learningSchedule)
+    <section class="panel" style="margin-bottom: 20px;">
+        <div class="panel-header">
+            <div>
+                <h2>Informasi Sesi</h2>
+                <p>Pastikan data sesi sebelum menyimpan absensi.</p>
+            </div>
+            <span class="badge {{ $sessionStatus[1] }}">{{ $sessionStatus[0] }}</span>
+        </div>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span>Tanggal</span>
+                <strong>{{ $learningSession->session_date->translatedFormat('d M Y') }}</strong>
+            </div>
+            <div class="detail-item">
+                <span>Waktu</span>
+                <strong>{{ $learningSession->start_time->format('H:i') }}–{{ $learningSession->end_time->format('H:i') }}
+                    WIB</strong>
+            </div>
+            <div class="detail-item">
+                <span>Kelas</span>
+                <strong>{{ $schedule->classRoom->code }} — {{ $schedule->classRoom->name }}</strong>
+            </div>
+            <div class="detail-item">
+                <span>Mata Pelajaran</span>
+                <strong>{{ $schedule->subject->code }} — {{ $schedule->subject->name }}</strong>
+            </div>
+        </div>
+    </section>
 
-        <h1 class="h3">Isi Absensi</h1>
-        <p class="text-muted">
-            {{ $learningSession->session_date->format('d M Y') }} ·
-            {{ $schedule->classRoom->name }} ·
-            {{ $schedule->subject->name }}
-        </p>
+    @if ($learningSession->status === 'cancelled')
+        <section class="panel">
+            <div class="empty-state compact">
+                <span class="empty-icon">!</span>
+                <strong>Sesi pembelajaran dibatalkan</strong>
+                <p>Absensi tidak dapat dicatat untuk sesi yang sudah dibatalkan.</p>
+                <a class="button button-secondary" href="{{ route('tutor.attendances.index') }}">Kembali ke Daftar
+                    Absensi</a>
+            </div>
+        </section>
+    @else
+        <form method="POST" action="{{ route('tutor.attendances.update', $learningSession) }}">
+            @csrf
+            @method('PUT')
 
-        @if ($errors->any())
-            <div class="alert alert-danger">{{ $errors->first() }}</div>
-        @endif
-
-        @if ($learningSession->status === 'cancelled')
-            <div class="alert alert-warning">Sesi dibatalkan dan tidak dapat menerima absensi.</div>
-        @else
-            <form method="POST" action="{{ route('tutor.attendances.update', $learningSession) }}">
-                @csrf
-                @method('PUT')
-
-                <div class="card shadow-sm">
-                    <div class="table-responsive">
-                        <table class="table align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th>NIS</th>
-                                    <th>Nama</th>
-                                    <th>Status</th>
-                                    <th>Catatan</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($students as $studentIndex => $student)
-                                    @php($attendance = $learningSession->attendances->firstWhere('student_id', $student->id))
-                                    <tr>
-                                        <td>
-                                            {{ $student->nis }}
-                                            <input type="hidden" name="attendances[{{ $studentIndex }}][student_id]"
-                                                value="{{ $student->id }}">
-                                        </td>
-                                        <td>{{ $student->user->name }}</td>
-                                        <td>
-                                            <select class="form-select"
-                                                name="attendances[{{ $studentIndex }}][status]">
-                                                @foreach (\App\Models\StudentAttendance::STATUSES as $status)
-                                                    <option value="{{ $status }}" @selected(old("attendances.{$studentIndex}.status", $attendance?->status ?? 'present') === $status)>
-                                                        {{ ucfirst($status) }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </td>
-                                        <td>
-                                            <input class="form-control" maxlength="1000"
-                                                name="attendances[{{ $studentIndex }}][notes]"
-                                                value="{{ old("attendances.{$studentIndex}.notes", $attendance?->notes) }}"
-                                                placeholder="Opsional">
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Daftar Kehadiran Siswa</h2>
+                        <p>Pilih status kehadiran dan tambahkan catatan bila diperlukan.</p>
                     </div>
+                    <span class="field-hint">{{ $students->count() }} siswa</span>
                 </div>
 
-                <div class="mt-3 d-flex gap-2">
-                    <a class="btn btn-outline-secondary" href="{{ route('tutor.attendances.index') }}">Batal</a>
-                    <button class="btn btn-dark" type="submit">Simpan Absensi</button>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>NIS</th>
+                                <th>Nama Siswa</th>
+                                <th>Status Kehadiran</th>
+                                <th>Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($students as $studentIndex => $student)
+                                @php($attendance = $learningSession->attendances->firstWhere('student_id', $student->id))
+                                <tr>
+                                    <td>
+                                        {{ $student->nis }}
+                                        <input type="hidden" name="attendances[{{ $studentIndex }}][student_id]"
+                                            value="{{ $student->id }}">
+                                    </td>
+                                    <td><strong>{{ $student->user->name }}</strong></td>
+                                    <td>
+                                        <label class="sr-only" for="attendance-status-{{ $student->id }}">
+                                            Status kehadiran {{ $student->user->name }}
+                                        </label>
+                                        <select id="attendance-status-{{ $student->id }}" class="form-control"
+                                            name="attendances[{{ $studentIndex }}][status]">
+                                            @foreach (\App\Models\StudentAttendance::STATUSES as $status)
+                                                <option value="{{ $status }}" @selected(old("attendances.{$studentIndex}.status", $attendance?->status ?? 'present') === $status)>
+                                                    {{ $attendanceLabels[$status] ?? ucfirst($status) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <label class="sr-only" for="attendance-notes-{{ $student->id }}">
+                                            Catatan kehadiran {{ $student->user->name }}
+                                        </label>
+                                        <input id="attendance-notes-{{ $student->id }}" class="form-control"
+                                            maxlength="1000" name="attendances[{{ $studentIndex }}][notes]"
+                                            value="{{ old("attendances.{$studentIndex}.notes", $attendance?->notes) }}"
+                                            placeholder="Opsional">
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4">
+                                        <div class="empty-state compact">
+                                            <span class="empty-icon">👥</span>
+                                            <strong>Belum ada siswa aktif</strong>
+                                            <p>Belum ada siswa aktif yang terdaftar pada kelas sesi ini.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
-            </form>
-        @endif
-    </main>
-</body>
 
-</html>
+                <div class="form-actions">
+                    <a class="button button-secondary" href="{{ route('tutor.attendances.index') }}">Batal</a>
+                    @if ($students->isNotEmpty())
+                        <button class="button button-primary" type="submit">Simpan Absensi</button>
+                    @endif
+                </div>
+            </section>
+        </form>
+    @endif
+@endsection

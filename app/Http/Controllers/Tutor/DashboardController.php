@@ -54,6 +54,15 @@ class DashboardController extends Controller
         $cancelledSessionsCount = (clone $sessionsQuery)->where('status', 'cancelled')->count();
 
         $todayDate = now()->toDateString();
+        $todaySessionsCount = (clone $sessionsQuery)->whereDate('session_date', $todayDate)->count();
+        $upcomingSessionsCount = (clone $sessionsQuery)
+            ->where('status', 'scheduled')
+            ->whereDate('session_date', '>', $todayDate)
+            ->count();
+        $sessionsWithoutAttendanceCount = (clone $sessionsQuery)
+            ->where('status', 'scheduled')
+            ->doesntHave('attendances')
+            ->count();
 
         // Sesi pembelajaran terdekat / terbaru
         $recentSessions = (clone $sessionsQuery)
@@ -150,6 +159,9 @@ class DashboardController extends Controller
             'scheduledSessionsCount',
             'completedSessionsCount',
             'cancelledSessionsCount',
+            'todaySessionsCount',
+            'upcomingSessionsCount',
+            'sessionsWithoutAttendanceCount',
             'recentSessions',
             'attendanceSummary',
             'tryoutStats',

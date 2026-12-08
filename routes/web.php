@@ -12,6 +12,7 @@ use App\Http\Controllers\Parent\DashboardController as ParentDashboardController
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
 use App\Http\Controllers\Student\TryoutController as StudentTryoutController;
 use App\Http\Controllers\Tutor\AttendanceController;
+use App\Http\Controllers\Tutor\LearningSessionController as TutorLearningSessionController;
 use App\Http\Controllers\Tutor\DashboardController as TutorDashboardController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TutorController;
@@ -82,6 +83,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 Route::middleware(['auth', 'role:tutor'])->group(function () {
     Route::get('/tutor/dashboard', [TutorDashboardController::class, 'index'])->name('tutor.dashboard');
+    Route::resource('/tutor/sessions', TutorLearningSessionController::class)
+        ->only(['index', 'create', 'store', 'show', 'edit', 'update'])
+        ->parameters(['sessions' => 'learningSession'])
+        ->names('tutor.sessions');
     Route::get('/tutor/attendances', [AttendanceController::class, 'index'])
         ->name('tutor.attendances.index');
     Route::get('/tutor/attendances/{learningSession}/edit', [AttendanceController::class, 'edit'])

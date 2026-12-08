@@ -11,11 +11,16 @@
     @if ($errors->any())
         <div class="alert alert-error">{{ $errors->first() }}</div>
     @endif
-    <section class="panel">
-        <form method="POST" action="{{ route('admin.tryouts.update', $tryout) }}">@csrf @method('PUT')
-            @include('admin.tryouts._form')<div class="table-actions"><a class="button button-secondary"
-                    href="{{ route('admin.tryouts.show', $tryout) }}">Batal</a><button class="button button-primary"
-                    type="submit">Simpan Perubahan</button></div>
+    <section class="panel form-panel">
+        <form method="POST" action="{{ route('admin.tryouts.update', $tryout) }}">
+            @csrf
+            @method('PUT')
+            @include('admin.tryouts._form')
+
+            <div class="form-actions">
+                <a class="button button-secondary" href="{{ route('admin.tryouts.show', $tryout) }}">Batal</a>
+                <button class="button button-primary" type="submit">Simpan Perubahan</button>
+            </div>
         </form>
     </section>
 @endsection
